@@ -519,6 +519,17 @@ a.pj-link:hover {
   object-fit: cover;
 }
 
+.ev-featured-media--poster {
+  min-height: clamp(22rem, 46vw, 36rem);
+  background: #f6f6f4;
+}
+
+.ev-featured-media--poster img {
+  object-fit: contain;
+  object-position: center;
+  filter: none;
+}
+
 .ev-featured-fallback {
   position: absolute;
   inset: 0;
@@ -606,8 +617,22 @@ a.pj-link:hover {
   transition: transform 0.5s var(--ease);
 }
 
+.ev-card-media--poster {
+  aspect-ratio: 1;
+  background: #f6f6f4;
+}
+
+.ev-card-media--poster img {
+  object-fit: contain;
+  filter: none;
+}
+
 .ev-card:hover .ev-card-media img {
   transform: scale(1.04);
+}
+
+.ev-card:hover .ev-card-media--poster img {
+  transform: none;
 }
 
 .ev-card-fallback {

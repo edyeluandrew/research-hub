@@ -87,6 +87,23 @@ const defaultTeamData = {
 
 const defaultEventsData = [
   {
+    id: 109,
+    title: 'Holiday Tech Makers',
+    date: '2027-01-04',
+    endDate: '2027-02-04',
+    time: '1-month practical training',
+    location: 'Kabale, Uganda',
+    venue: 'Kabale, Uganda',
+    category: 'Programme',
+    description:
+      'The programme starts on 4th January 2027. Join Holiday Tech Makers for one month of practical training in Web Development, Artificial Intelligence and Digital Skills in Kabale.Do not just spend the holiday. Build something.',
+    cover: '/images/events/holiday-tech-makers.jpg',
+    images: [],
+    highlights: ['Web Development', 'Artificial Intelligence', 'Digital Skills'],
+    registrationLink:
+      'https://docs.google.com/forms/d/e/1FAIpQLSeMc6IRnKCc7QZ_qbyN5K7qyzeSUvvqG6xRgV8ARxAZ7s8eKw/viewform',
+  },
+  {
     id: 101,
     title: 'Web3 & Smart Contracts Bootcamp',
     date: '2026-03-20',

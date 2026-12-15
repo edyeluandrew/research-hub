@@ -59,6 +59,21 @@ const formatDate = (value) =>
     day: 'numeric',
   });
 
+const formatRange = (start, end) => {
+  if (!end || end === start) return formatDate(start);
+
+  const startDate = new Date(start);
+  const endDate = new Date(end);
+  const sameYear = startDate.getFullYear() === endDate.getFullYear();
+  const startLabel = startDate.toLocaleDateString(undefined, {
+    day: 'numeric',
+    month: 'long',
+    ...(sameYear ? {} : { year: 'numeric' }),
+  });
+
+  return `${startLabel} – ${formatDate(end)}`;
+};
+
 const dateParts = (value) => {
   const date = new Date(value);
   return {
@@ -76,6 +91,7 @@ const daysUntil = (value) => {
 };
 
 const countdownLabel = (days) => {
+  if (days < 0) return 'In progress';
   if (days === 0) return 'Today';
   if (days === 1) return 'Tomorrow';
   if (days <= 7) return `${days} days away`;
@@ -90,9 +106,9 @@ const splitEvents = (events) => {
   const past = [];
 
   (events || []).forEach((event) => {
-    const date = new Date(event.date);
-    date.setHours(0, 0, 0, 0);
-    if (date >= today) upcoming.push(event);
+    const end = new Date(event.endDate || event.date);
+    end.setHours(0, 0, 0, 0);
+    if (end >= today) upcoming.push(event);
     else past.push(event);
   });
 
@@ -102,16 +118,20 @@ const splitEvents = (events) => {
   return { upcoming, past };
 };
 
+const coverSrc = (event) => event.cover || event.images?.[0] || '';
+
 const EventCard = ({ event, isPast, onOpenGallery, onRequestSeat }) => {
   const parts = dateParts(event.date);
   const days = isPast ? null : daysUntil(event.date);
   const hasImages = event.images?.length > 0;
+  const image = coverSrc(event);
+  const isPoster = Boolean(event.cover);
 
   return (
     <article className="ev-card">
-      <div className="ev-card-media">
-        {hasImages ? (
-          <img src={event.images[0]} alt={event.title} loading="lazy" />
+      <div className={`ev-card-media${isPoster ? ' ev-card-media--poster' : ''}`}>
+        {image ? (
+          <img src={image} alt={event.title} loading="lazy" />
         ) : (
           <span className="ev-card-fallback">
             <Calendar size={26} strokeWidth={1.5} />
@@ -128,7 +148,7 @@ const EventCard = ({ event, isPast, onOpenGallery, onRequestSeat }) => {
             <span className="status-pill ev-badge ev-badge--completed">Completed</span>
           ) : (
             <span
-              className={`status-pill ev-badge ${days <= 7 ? 'ev-badge--soon' : 'ev-badge--open'}`}
+              className={`status-pill ev-badge ${days > 0 && days <= 7 ? 'ev-badge--soon' : 'ev-badge--open'}`}
             >
               {countdownLabel(days)}
             </span>
@@ -144,7 +164,7 @@ const EventCard = ({ event, isPast, onOpenGallery, onRequestSeat }) => {
         <div className="ev-meta">
           <p className="ev-meta-row">
             <Calendar size={14} strokeWidth={1.9} />
-            {formatDate(event.date)}
+            {formatRange(event.date, event.endDate)}
           </p>
           {event.time && (
             <p className="ev-meta-row">
@@ -203,12 +223,14 @@ const EventCard = ({ event, isPast, onOpenGallery, onRequestSeat }) => {
 const FeaturedEvent = ({ event, onOpenGallery, onRequestSeat }) => {
   const days = daysUntil(event.date);
   const hasImages = event.images?.length > 0;
+  const image = coverSrc(event);
+  const isPoster = Boolean(event.cover);
 
   return (
     <article className="ev-featured">
-      <div className="ev-featured-media">
-        {hasImages ? (
-          <img src={event.images[0]} alt={event.title} loading="lazy" />
+      <div className={`ev-featured-media${isPoster ? ' ev-featured-media--poster' : ''}`}>
+        {image ? (
+          <img src={image} alt={event.title} loading="lazy" />
         ) : (
           <span className="ev-featured-fallback">
             <Calendar size={34} strokeWidth={1.25} />
@@ -229,9 +251,14 @@ const FeaturedEvent = ({ event, onOpenGallery, onRequestSeat }) => {
         <div className="ev-meta">
           <p className="ev-meta-row">
             <Calendar size={14} strokeWidth={1.9} />
-            {formatDate(event.date)}
-            {event.time ? ` · ${event.time}` : ''}
+            {formatRange(event.date, event.endDate)}
           </p>
+          {event.time && (
+            <p className="ev-meta-row">
+              <Clock size={14} strokeWidth={1.9} />
+              {event.time}
+            </p>
+          )}
           {event.location && (
             <p className="ev-meta-row">
               <MapPin size={14} strokeWidth={1.9} />
@@ -248,7 +275,7 @@ const FeaturedEvent = ({ event, onOpenGallery, onRequestSeat }) => {
               rel="noopener noreferrer"
               className="btn btn--primary"
             >
-              Reserve your spot
+              Enroll Now
               <ArrowRight size={16} />
             </a>
           ) : (
