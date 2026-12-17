@@ -87,6 +87,25 @@ const defaultTeamData = {
 
 const defaultEventsData = [
   {
+    id: 110,
+    title: 'Internship Opportunity',
+    category: 'Internship',
+    description:
+      'Build, experiment with technology, and solve real-world problems through project-based learning and expert mentorship. Training areas include web and mobile app development, cybersecurity and networking, graphic design, IoT and embedded systems, AI and machine learning, and computer repair and maintenance. To apply, email info@beta-techlabs.com.',
+    location: 'Kabale, Mukikoregi, opposite Mutek Plaza',
+    cover: '/images/Intership.jpg',
+    images: [],
+    highlights: [
+      'Web and Mobile App Development',
+      'Cybersecurity and Networking',
+      'Graphic Design',
+      'IoT and Embedded Systems',
+      'AI and Machine Learning',
+      'Computer Repair and Maintenance',
+    ],
+    registrationLink: 'mailto:info@beta-techlabs.com',
+  },
+  {
     id: 109,
     title: 'Holiday Tech Makers',
     date: '2027-01-04',

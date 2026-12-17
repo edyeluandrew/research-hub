@@ -90,6 +90,12 @@ const daysUntil = (value) => {
   return Math.ceil((target - today) / (1000 * 60 * 60 * 24));
 };
 
+const compareEventDates = (a, b) => {
+  if (!a.date) return b.date ? 1 : 0;
+  if (!b.date) return -1;
+  return new Date(a.date) - new Date(b.date);
+};
+
 const countdownLabel = (days) => {
   if (days < 0) return 'In progress';
   if (days === 0) return 'Today';
@@ -106,14 +112,19 @@ const splitEvents = (events) => {
   const past = [];
 
   (events || []).forEach((event) => {
+    if (!event.date) {
+      upcoming.push(event);
+      return;
+    }
+
     const end = new Date(event.endDate || event.date);
     end.setHours(0, 0, 0, 0);
     if (end >= today) upcoming.push(event);
     else past.push(event);
   });
 
-  upcoming.sort((a, b) => new Date(a.date) - new Date(b.date));
-  past.sort((a, b) => new Date(b.date) - new Date(a.date));
+  upcoming.sort(compareEventDates);
+  past.sort((a, b) => compareEventDates(b, a));
 
   return { upcoming, past };
 };
@@ -121,8 +132,8 @@ const splitEvents = (events) => {
 const coverSrc = (event) => event.cover || event.images?.[0] || '';
 
 const EventCard = ({ event, isPast, onOpenGallery, onRequestSeat }) => {
-  const parts = dateParts(event.date);
-  const days = isPast ? null : daysUntil(event.date);
+  const parts = event.date ? dateParts(event.date) : null;
+  const days = isPast || !event.date ? null : daysUntil(event.date);
   const hasImages = event.images?.length > 0;
   const image = coverSrc(event);
   const isPoster = Boolean(event.cover);
@@ -138,22 +149,24 @@ const EventCard = ({ event, isPast, onOpenGallery, onRequestSeat }) => {
           </span>
         )}
 
-        <div className="ev-card-badges">
-          <span className="ev-date">
-            <span className="ev-date-day">{parts.day}</span>
-            <span className="ev-date-month">{parts.month}</span>
-          </span>
-
-          {isPast ? (
-            <span className="status-pill ev-badge ev-badge--completed">Completed</span>
-          ) : (
-            <span
-              className={`status-pill ev-badge ${days > 0 && days <= 7 ? 'ev-badge--soon' : 'ev-badge--open'}`}
-            >
-              {countdownLabel(days)}
+        {event.date && (
+          <div className="ev-card-badges">
+            <span className="ev-date">
+              <span className="ev-date-day">{parts.day}</span>
+              <span className="ev-date-month">{parts.month}</span>
             </span>
-          )}
-        </div>
+
+            {isPast ? (
+              <span className="status-pill ev-badge ev-badge--completed">Completed</span>
+            ) : (
+              <span
+                className={`status-pill ev-badge ${days > 0 && days <= 7 ? 'ev-badge--soon' : 'ev-badge--open'}`}
+              >
+                {countdownLabel(days)}
+              </span>
+            )}
+          </div>
+        )}
       </div>
 
       <div className="ev-card-body">
@@ -162,10 +175,12 @@ const EventCard = ({ event, isPast, onOpenGallery, onRequestSeat }) => {
         {event.description && <p className="ev-card-desc">{event.description}</p>}
 
         <div className="ev-meta">
-          <p className="ev-meta-row">
-            <Calendar size={14} strokeWidth={1.9} />
-            {formatRange(event.date, event.endDate)}
-          </p>
+          {event.date && (
+            <p className="ev-meta-row">
+              <Calendar size={14} strokeWidth={1.9} />
+              {formatRange(event.date, event.endDate)}
+            </p>
+          )}
           {event.time && (
             <p className="ev-meta-row">
               <Clock size={14} strokeWidth={1.9} />
@@ -221,7 +236,7 @@ const EventCard = ({ event, isPast, onOpenGallery, onRequestSeat }) => {
 };
 
 const FeaturedEvent = ({ event, onOpenGallery, onRequestSeat }) => {
-  const days = daysUntil(event.date);
+  const days = event.date ? daysUntil(event.date) : null;
   const hasImages = event.images?.length > 0;
   const image = coverSrc(event);
   const isPoster = Boolean(event.cover);
@@ -240,19 +255,21 @@ const FeaturedEvent = ({ event, onOpenGallery, onRequestSeat }) => {
 
       <div className="ev-featured-body">
         <div className="chip-row">
-          <span className="chip chip--accent">Next up</span>
+          <span className="chip chip--accent">{event.date ? 'Next up' : 'Opportunity'}</span>
           {event.category && <span className="chip">{event.category}</span>}
-          <span className="chip">{countdownLabel(days)}</span>
+          {event.date && <span className="chip">{countdownLabel(days)}</span>}
         </div>
 
         <h3 className="ev-featured-title">{event.title}</h3>
         {event.description && <p className="ev-featured-desc">{event.description}</p>}
 
         <div className="ev-meta">
-          <p className="ev-meta-row">
-            <Calendar size={14} strokeWidth={1.9} />
-            {formatRange(event.date, event.endDate)}
-          </p>
+          {event.date && (
+            <p className="ev-meta-row">
+              <Calendar size={14} strokeWidth={1.9} />
+              {formatRange(event.date, event.endDate)}
+            </p>
+          )}
           {event.time && (
             <p className="ev-meta-row">
               <Clock size={14} strokeWidth={1.9} />
@@ -341,7 +358,7 @@ const Events = () => {
     () =>
       [...upcoming, ...past]
         .filter((event) => event.images?.length > 0)
-        .sort((a, b) => new Date(b.date) - new Date(a.date)),
+        .sort((a, b) => compareEventDates(b, a)),
     [upcoming, past]
   );
 
@@ -523,7 +540,9 @@ const Events = () => {
                         <div className="ev-card-body">
                           <p className="ev-card-category">{event.category || 'Event'}</p>
                           <h3 className="ev-card-title">{event.title}</h3>
-                          <p className="ev-card-desc">{formatDate(event.date)}</p>
+                          {event.date && (
+                            <p className="ev-card-desc">{formatDate(event.date)}</p>
+                          )}
                           <span className="btn-text" style={{ marginTop: 'auto', alignSelf: 'flex-start' }}>
                             Open gallery
                             <ArrowRight size={14} />
