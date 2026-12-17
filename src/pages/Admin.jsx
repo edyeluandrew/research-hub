@@ -955,7 +955,11 @@ const Admin = () => {
                   ) : (
                     <>
                       <h3 className="text-lg font-bold text-gold-500 mb-2">{event.title}</h3>
-                      <p className="text-gray-400 text-sm mb-2">{event.date} • {event.time}</p>
+                      {(event.date || event.time) && (
+                        <p className="text-gray-400 text-sm mb-2">
+                          {[event.date, event.time].filter(Boolean).join(' • ')}
+                        </p>
+                      )}
                       <p className="text-gray-400 text-sm mb-2">{event.location}</p>
                       <p className="text-gray-400 text-sm mb-4">{event.description}</p>
                       <p className="text-gold-400 text-sm">Attendees: {event.attendees}</p>
